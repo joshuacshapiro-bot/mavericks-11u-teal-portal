@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mavericks 11U Teal — Player Development & Scouting Portal</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --teal: #0d9488;
+    --teal-light: #14b8a6;
+    --teal-dark: #115e59;
+    --teal-bg: #f0fdfa;
+    --navy: #0f172a;
+    --slate: #475569;
+    --border: #e2e8f0;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --amber-bg: #fffbeb;
+    --amber-border: #f59e0b;
+    --amber-text: #92400e;
+    --emerald-bg: #ecfdf5;
+    --emerald-border: #10b981;
+    --emerald-text: #065f46;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #f1f5f9;
+    color: var(--text-main);
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    width: 280px;
+    background: var(--navy);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    overflow-y: auto;
+    border-right: 1px solid #334155;
+  }
+
+  .brand {
+    padding: 22px 20px;
+    background: linear-gradient(135deg, #0f172a 0%, #115e59 100%);
+    border-bottom: 1px solid #1e293b;
+  }
+
+  .brand-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: rgba(20, 184, 166, 0.2);
+    color: #5eead4;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+
+  .brand h1 { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+  .brand p { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+
+  .nav-section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    padding: 16px 20px 8px;
+  }
+
+  .nav-btn {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: #cbd5e1;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.15s ease;
+    border-left: 3px solid transparent;
+  }
+
+  .nav-btn:hover { background: var(--surface); color: #fff; }
+  .nav-btn.active {
+    background: rgba(13, 148, 136, 0.18);
+    color: #5eead4;
+    font-weight: 700;
+    border-left-color: var(--teal-light);
+  }
+
+  .nav-btn .jersey {
+    font-size: 12px;
+    font-weight: 700;
+    color: #94a3b8;
+    background: #1e293b;
+    padding: 2px 7px;
+    border-radius: 10px;
+  }
+
+  .nav-btn.active .jersey { background: var(--teal); color: #fff; }
+
+  .main {
+    margin-left: 280px;
+    flex: 1;
+    padding: 28px 36px;
+    max-width: 1340px;
+  }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .pager { display: flex; align-items: center; gap: 8px; }
+
+  .btn {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    color: var(--text-main);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:hover:not(:disabled) { background: #f8fafc; border-color: var(--teal); color: var(--teal-dark); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .btn-primary:hover { background: var(--teal-dark); color: #fff; }
+
+  .player-hero {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px 28px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .player-title-wrap { display: flex; align-items: center; gap: 16px; }
+
+  .jersey-badge {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .player-hero h2 { font-size: 26px; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; }
+  .meta-tags { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+
+  .tag {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: var(--slate);
+  }
+
+  .tag-teal { background: var(--teal-bg); color: var(--teal-dark); border: 1px solid #99f6e4; }
+  .tag-muted { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .kpi-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+  .kpi-val { font-size: 22px; font-weight: 800; color: var(--navy); margin-top: 4px; }
+  .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .dev-section-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dev-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+
+  .dev-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  }
+
+  .dev-card-header {
+    padding: 13px 18px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .header-pill {
+    font-size: 11px;
+    font-weight: 700;
+    background: #e2e8f0;
+    color: #334155;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .dev-card-body {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+  }
+
+  .gap-box {
+    background: var(--amber-bg);
+    border-left: 3px solid var(--amber-border);
+    padding: 10px 12px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--amber-text);
+  }
+
+  .gap-box strong {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 3px;
+  }
+
+  .drill-box {
+    background: var(--emerald-bg);
+    border-left: 3px solid var(--emerald-border);
+    padding: 12px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--emerald-text);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .drill-box .label {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+    color: #047857;
+  }
+
+  .drill-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #064e3b;
+    margin-bottom: 6px;
+  }
+
+  .drill-setup {
+    font-size: 12.5px;
+    background: rgba(255, 255, 255, 0.65);
+    padding: 7px 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    color: #065f46;
+  }
+
+  .drill-steps {
+    padding-left: 18px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .drill-steps li {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .video-links {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px dashed #6ee7b7;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .video-heading {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #047857;
+    margin-bottom: 2px;
+  }
+
+  .video-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    text-decoration: none;
+    padding: 7px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: all 0.15s ease;
+  }
+
+  .video-btn:hover {
+    background: #0d9488;
+    border-color: #0d9488;
+    color: #ffffff;
+  }
+
+  .play-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 9px;
+    flex-shrink: 0;
+  }
+
+  .stat-panel {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+
+  .stat-panel h3 {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
+  }
+
+  .stat-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+
+  .stat-item .s-key { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+  .stat-item .s-val { font-size: 15px; font-weight: 700; color: var(--navy); margin-top: 2px; }
+
+  .fielding-notes {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--slate);
+    background: #f8fafc;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    line-height: 1.5;
+  }
+
+  .overview-table-wrap {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow-x: auto;
+    margin-bottom: 24px;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: #f8fafc;
+    text-align: left;
+    padding: 12px 14px;
+    font-weight: 700;
+    color: var(--slate);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td { padding: 11px 14px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+  tr:hover td { background: #f0fdfa; cursor: pointer; }
+
+  .practice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .practice-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .practice-card .time-pill {
+    display: inline-block;
+    background: var(--teal-bg);
+    color: var(--teal-dark);
+    font-weight: 700;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .practice-card h4 { font-size: 15px; font-weight: 800; margin-bottom: 8px; color: var(--navy); }
+  .practice-card p { font-size: 13px; line-height: 1.5; color: var(--slate); }
+
+  @media (max-width: 860px) {
+    body { flex-direction: column; }
+    .sidebar { position: relative; width: 100%; height: auto; }
+    .main { margin-left: 0; padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-badge">Spring 2026 &bull; 19-9</div>
+    <h1>Mavericks 11U Teal</h1>
+    <p>Player Evaluation &amp; Drill Portal</p>
+  </div>
+
+  <div class="nav-section-label">Team Hub</div>
+  <button class="nav-btn active" id="nav-overview" onclick="showOverview()">
+    <span>Team Overview &amp; Practice Plan</span>
+    <span class="jersey">TEAM</span>
+  </button>
+
+  <div class="nav-section-label">Player Profiles (12)</div>
+  <div id="player-nav-list"></div>
+</aside>
+
+<main class="main">
+  <div class="top-bar">
+    <div class="pager">
+      <button class="btn" id="prev-btn" onclick="stepPlayer(-1)">&larr; Previous Player</button>
+      <button class="btn" id="next-btn" onclick="stepPlayer(1)">Next Player &rarr;</button>
+    </div>
+    <div>
+      <button class="btn btn-primary" onclick="showOverview()">All Players Summary</button>
+    </div>
+  </div>
+
+  <div id="content-area"></div>
+</main>
+
+<script>
+const players = [{"id": "sean-smith", "name": "Sean Smith", "jersey": "#25", "positions": "CF / P / 1B", "pitcherInterest": "Yes", "batting": {"GP": 28, "PA": 96, "AB": 89, "AVG": ".596", "OBP": ".625", "OPS": "1.445", "SLG": ".820", "H": 53, "1B": 40, "2B": 7, "3B": 5, "HR": 1, "RBI": 39, "R": 54, "BB": 5, "SO": 5, "K-L": 1, "HBP": 2, "SB": 54, "SB%": "94.74%", "CS": 3, "QAB%": "43.75%", "PA/BB": "19.2", "BB/K": "1.000", "C%": "94.38%", "HHB": 20, "LD%": "8.24%", "FB%": "43.53%", "GB%": "47.06%", "BABIP": ".627", "BA/RISP": ".660", "LOB": 21, "2OUTRBI": 15, "PS/PA": "3.125"}, "pitching": {"IP": "19.0", "GP": 13, "GS": 1, "BF": 112, "#P": 386, "H": 37, "R": 33, "ER": 25, "BB": 20, "SO": 12, "K-L": 5, "HBP": 0, "ERA": "7.90", "WHIP": "3.00", "FIP": "4.66", "BAA": ".402", "WP": 7, "BK": 0, "SB": 23, "CS": 5, "SB%": "82.14%", "P/IP": "20.3", "P/BF": "3.446", "<3%": "51.79%", "S%": "56.99%", "FPS%": "59.82%", "FPSO%": "50.75%", "BB/INN": "1.053", "S&M%": "9.84%", "K/BF": "10.7%", "K/BB": "0.600", "WEAK%": "83.95%", "HHB%": "16.05%", "GO/AO": "1.059", "LD%": "7.41%", "FB%": "44.44%", "GB%": "47.50%", "BABIP": ".463", "BA/RISP": ".396"}, "fielding": {"TC": 50, "A": 9, "PO": 38, "FPCT": ".940", "E": 3, "DP": 2, "Catching": null, "Innings": "CF: 91.0 | P: 19.0 | 1B: 15.0 | SS: 7.1 | LF: 3.0 | RF: 2.1 | 3B: 0.2 (Total: 138.1)"}, "gaps": {"hitting": "Ultra-aggressive early in counts (19.2 PA/BB, only 5 BB in 96 PA; 43.75% QAB% despite .596 AVG) and elevated fly-ball tendency (43.53% FB% vs. 8.24% LD%).", "pitching": "Lowest strikeout/whiff rates among regular arms (10.7% K/BF, 0.60 K/BB, 9.84% S&M%) and high hit rate with runners on (.396 BA/RISP, .402 BAA).", "fielding": "Occasional misplays in center field (3 errors in 50 total chances) and cutoff throw accuracy."}, "drills": {"hitting": {"title": "2-Strike / Deep-Count Tee & Line-Drive Front Toss", "setup": "Batting tee set belt-high on the outer third, plus 2-round front toss where Round 1 requires taking the first pitch regardless of location.", "execution": ["Round 1 (10 swings): Simulate a 1-1 or 1-2 count; drive firm line drives back through the middle and right-center gap (no pull-side fly balls).", "Round 2 (10 swings): Alternate inside and outside tee placements, focusing on keeping hands inside the ball and flattening the barrel path.", "Target Metric: Raise Line-Drive% from 8.2% to 14%+ and improve Quality At-Bat% above 50%."], "videos": [{"label": "Driveline: Training Non-2-Strike vs. 2-Strike Swing Decisions", "url": "http://www.youtube.com/watch?v=qDR6Xr-2BVY"}, {"label": "A-Rod Academy: Staying Compact & Connected Through the Zone", "url": "http://www.youtube.com/watch?v=TjH37PpeX7k"}]}, "pitching": {"title": "2-Seam / Circle Changeup Tunneling & Glove-Side Command", "setup": "Bullpen mound with a catcher set up on the outer/glove-side corner and a visual tunnel cone 15 feet in front of the rubber.", "execution": ["Throw 15 fastballs establishing the down-and-away tunnel to right-handed hitters.", "Mix 10 circle changeups out of the exact same arm slot and hand speed, letting the ball drop below the knees.", "Finish with 10 simulated 2-strike sequences (FB away -> CH down) to push Swing-and-Miss% above 13%."], "videos": [{"label": "Trevor Bauer: Top 3 Drills to Dominate & Tunnel Pitches", "url": "http://www.youtube.com/watch?v=ScQVwIOgmlE"}, {"label": "ARM Pitching: Youth Throwing Progression for Timing & Accuracy", "url": "http://www.youtube.com/watch?v=ba74oS-xSzY"}]}, "fielding": {"title": "Drop-Step & Crow-Hop Hit-the-Cut Drill", "setup": "Center field starting cone at standard depth with a cutoff man (SS/2B) aligned 120 feet away toward home plate.", "execution": ["Coach points left or right; player executes an explosive crossover drop-step without drifting or backpedaling.", "Catch the fly ball on the throwing-side shoulder while momentum is already moving forward.", "Execute a crisp crow-hop and fire a low, one-hop or chest-high strike directly to the cutoff man's glove side (12 reps)."], "videos": [{"label": "Outfield Throwing Drill for Longer Arm Path & Momentum", "url": "http://www.youtube.com/watch?v=oZplooiixqA"}]}}}, {"id": "aj-tran", "name": "AJ Tran", "jersey": "#33", "positions": "SS / C / P", "pitcherInterest": "Yes", "batting": {"GP": 28, "PA": 94, "AB": 87, "AVG": ".563", "OBP": ".596", "OPS": "1.389", "SLG": ".793", "H": 49, "1B": 33, "2B": 12, "3B": 4, "HR": 0, "RBI": 51, "R": 31, "BB": 6, "SO": 4, "K-L": 3, "HBP": 1, "SB": 25, "SB%": "86.21%", "CS": 4, "QAB%": "58.51%", "PA/BB": "15.7", "BB/K": "1.500", "C%": "95.40%", "HHB": 32, "LD%": "13.10%", "FB%": "30.95%", "GB%": "54.76%", "BABIP": ".590", "BA/RISP": ".623", "LOB": 15, "2OUTRBI": 17, "PS/PA": "2.851"}, "pitching": {"IP": "13.1", "GP": 9, "GS": 2, "BF": 64, "#P": 233, "H": 12, "R": 9, "ER": 7, "BB": 10, "SO": 18, "K-L": 7, "HBP": 2, "ERA": "3.15", "WHIP": "1.65", "FIP": "3.41", "BAA": ".231", "WP": 2, "BK": 0, "SB": 10, "CS": 0, "SB%": "100.0%", "P/IP": "17.5", "P/BF": "3.641", "<3%": "43.75%", "S%": "54.08%", "FPS%": "53.13%", "FPSO%": "82.35%", "BB/INN": "0.750", "S&M%": "11.16%", "K/BF": "28.1%", "K/BB": "1.800", "WEAK%": "88.24%", "HHB%": "11.76%", "GO/AO": "1.250", "LD%": "5.88%", "FB%": "47.06%", "GB%": "47.06%", "BABIP": ".333", "BA/RISP": ".190"}, "fielding": {"TC": 100, "A": 26, "PO": 65, "FPCT": ".910", "E": 9, "DP": 0, "Catching": "41.1 IP | 4 PB | 51-56 SB-ATT | 5 CS | 8.93% CS% | 2 PIK", "Innings": "SS: 65.2 | C: 41.1 | CF: 14.0 | P: 13.1 | LF: 5.0 | 3B: 1.0 | RF: 1.0 (Total: 141.1)"}, "gaps": {"hitting": "High ground-ball rate (54.76% GB%) and low walk rate (15.7 PA/BB, 2.85 pitches/PA) because he puts almost everything in play early.", "pitching": "Below-average first-pitch strike rate (53.13% FPS%) despite elite dominance once ahead (82.35% out rate after FPS, .190 BA/RISP).", "fielding": "9 errors at SS (.910 FPCT \u2014 rushing throws on the run) and 0 double plays turned across 65.2 SS innings; 8.93% CS% behind the plate."}, "drills": {"hitting": {"title": "Launch-Angle Elevated Tee & Front-Hip Drive", "setup": "Set the tee slightly higher (chest/top-of-zone height) and 4 inches further out in front of the front hip.", "execution": ["Practice matching the upward plane of the pitch with the barrel so the lower half drives the ball into the outfield gaps.", "Complete 15 swings aiming for backspin line drives above the infielders' heads, converting 55% grounders into extra-base carry.", "Pair with a 5-pitch 'Hunt Your Zone' cage game where swings at borderline 0-0 pitches count as outs."], "videos": [{"label": "Connection Ball Hitting Drill for Optimal Swing Plane", "url": "http://www.youtube.com/watch?v=qYyfGdm-YNc"}, {"label": "Driveline: Training Approach & Swing Decisions", "url": "http://www.youtube.com/watch?v=qDR6Xr-2BVY"}]}, "pitching": {"title": "First-Pitch Strike Bullpen Challenge", "setup": "25-pitch bullpen session where every single pitch is treated as a 0-0 count to a new hitter.", "execution": ["Use a consistent, repeatable leg-lift tempo (no rushing) aimed squarely at the middle-away third of the plate.", "Track score live: +1 point for a 0-0 strike, -2 points for a 0-0 ball. Goal is 17+ first-pitch strikes (68%+).", "Once 17 FPS are achieved, finish with 5 two-strike putaway pitches."], "videos": [{"label": "Pitching Tip: How to Ride the Mound & Stay Balanced", "url": "http://www.youtube.com/watch?v=XbMthCYwYAA"}, {"label": "Pitching Tips for Youth Strike Command", "url": "http://www.youtube.com/watch?v=Ju7wpVzwAMI"}]}, "fielding": {"title": "Short-Hop & Double-Play Footwork Ladder", "setup": "Agility ladder placed at SS leading into the 2B bag, with a partner rolling rapid short-hops.", "execution": ["Field 10 short-hops on knees (glove-side, center, backhand) focusing on soft hands pushing through the bounce.", "Add footwork: field the grounder, replace feet toward 1B/2B, and deliver an accurate chest-high throw without rushing off-balance.", "Execute 10 double-play feeds and 10 across-the-bag pivots with the 2B."], "videos": [{"label": "Coach RAC: 20-Second College Infield Hands & Footwork Drill", "url": "http://www.youtube.com/watch?v=scfM20TKx2M"}, {"label": "Fast-Rep Youth Infield Funnel & Hip-Flip Drill", "url": "http://www.youtube.com/watch?v=acYqNE9jRXI"}]}}}, {"id": "tucker-nowak", "name": "Tucker Nowak", "jersey": "#86", "positions": "3B / P / OF", "pitcherInterest": "Yes", "batting": {"GP": 28, "PA": 87, "AB": 69, "AVG": ".522", "OBP": ".621", "OPS": "1.418", "SLG": ".797", "H": 36, "1B": 21, "2B": 12, "3B": 2, "HR": 1, "RBI": 25, "R": 33, "BB": 15, "SO": 6, "K-L": 2, "HBP": 3, "SB": 16, "SB%": "94.12%", "CS": 1, "QAB%": "51.72%", "PA/BB": "5.8", "BB/K": "2.500", "C%": "91.30%", "HHB": 15, "LD%": "14.06%", "FB%": "43.75%", "GB%": "40.63%", "BABIP": ".565", "BA/RISP": ".474", "LOB": 30, "2OUTRBI": 13, "PS/PA": "3.034"}, "pitching": {"IP": "29.0", "GP": 13, "GS": 10, "BF": 170, "#P": 628, "H": 52, "R": 49, "ER": 39, "BB": 26, "SO": 30, "K-L": 16, "HBP": 4, "ERA": "8.07", "WHIP": "2.69", "FIP": "4.36", "BAA": ".371", "WP": 7, "BK": 0, "SB": 44, "CS": 2, "SB%": "95.65%", "P/IP": "21.7", "P/BF": "3.694", "<3%": "45.29%", "S%": "59.55%", "FPS%": "61.76%", "FPSO%": "58.10%", "BB/INN": "0.897", "S&M%": "13.69%", "K/BF": "17.6%", "K/BB": "1.154", "WEAK%": "79.09%", "HHB%": "20.91%", "GO/AO": "1.824", "LD%": "8.18%", "FB%": "41.82%", "GB%": "50.00%", "BABIP": ".463", "BA/RISP": ".346"}, "fielding": {"TC": 45, "A": 12, "PO": 25, "FPCT": ".822", "E": 8, "DP": 5, "Catching": null, "Innings": "3B: 56.2 | P: 29.0 | LF: 15.0 | RF: 10.2 | CF: 10.1 | 1B: 5.0 | 2B: 3.0 (Total: 129.2)"}, "gaps": {"hitting": "Leaves runners on base (30 LOB) with a slight dip in RISP average (.474 vs. .522 overall) and occasional 2-strike chases.", "pitching": "3.71-run ERA-FIP gap (8.07 ERA vs. 4.36 FIP) driven by 26 BB, 4 HBP, 7 WP, and a high .463 BABIP (20.91% hard-hit rate).", "fielding": "8 errors at 3B (.822 FPCT) \u2014 struggles with laterally charged slow rollers and backhand plays at the hot corner."}, "drills": {"hitting": {"title": "Situational RISP / Two-Strike Oppo-Gap Approach", "setup": "Live front toss or pitching machine with a simulated runner on 3B and 1 out, using cones in the right-center gap.", "execution": ["With 0 or 1 strike, look for a middle-in pitch to drive deep into the outfield for a sac fly or gap double.", "With 2 strikes, widen stance 2 inches, let the ball travel deeper, and shoot firm grounders/liners through the right side.", "Complete 3 simulated 5-at-bat innings scoring runners from 3B."], "videos": [{"label": "Driveline: How to Train 2-Strike Hitting Approach", "url": "http://www.youtube.com/watch?v=qDR6Xr-2BVY"}, {"label": "Youth Hitters Drill for Opposite-Field Barrel Control", "url": "http://www.youtube.com/watch?v=njFyLD5LOZo"}]}, "pitching": {"title": "Knee-Down Extension & Down-in-the-Zone Target Drill", "setup": "Throw from a stride-length knee-down position (45 feet) with a string stretched across the strike zone at belt height.", "execution": ["Throw 15 pitches focusing on full chest extension over the front knee so every ball stays underneath the belt-high string.", "Transition to the full mound for 15 pitches keeping the exact same release point to eliminate high wild pitches (7 WP) and HBPs.", "Goal: 70% of pitches below the knees/belt with zero misses above the shoulders."], "videos": [{"label": "Must-Do Youth Baseball Pitching Drills for Command", "url": "http://www.youtube.com/watch?v=McHb2hXrTrE"}, {"label": "Stop Leaking Open: Youth Pitching Alignment Drill", "url": "http://www.youtube.com/watch?v=jzFdQFcDkTo"}]}, "fielding": {"title": "Hot Corner Do-or-Die & Reaction Wall Series", "setup": "3B position with a partner hitting/throwing rapid reaction grounders from 35 feet away (mix of hard shots, backhands, and slow rollers).", "execution": ["10 reps \u2014 Hard straight-at-you grounders: stay low, absorb with soft hands out front, and set feet before throwing.", "10 reps \u2014 Backhand line-huggers: crossover step, glove thumb-down, plant outside foot and fire across.", "10 reps \u2014 Slow rollers: charge aggressively, field off the left foot on the run, and throw from a low arm slot."], "videos": [{"label": "Best Infield Drills for Youth Quick Hands & Reactions", "url": "http://www.youtube.com/watch?v=C4c52xXDwRI"}, {"label": "Throw on the Run Drill for Slow Rollers", "url": "http://www.youtube.com/watch?v=EzlmNGT3KXc"}]}}}, {"id": "jack-mckevitt", "name": "Jack McKevitt", "jersey": "#99", "positions": "2B / SS / OF / P", "pitcherInterest": "Yes", "batting": {"GP": 26, "PA": 77, "AB": 69, "AVG": ".507", "OBP": ".558", "OPS": "1.298", "SLG": ".739", "H": 35, "1B": 24, "2B": 8, "3B": 1, "HR": 2, "RBI": 31, "R": 34, "BB": 8, "SO": 5, "K-L": 2, "HBP": 0, "SB": 15, "SB%": "83.33%", "CS": 3, "QAB%": "49.35%", "PA/BB": "9.6", "BB/K": "1.600", "C%": "92.75%", "HHB": 21, "LD%": "15.63%", "FB%": "37.50%", "GB%": "46.88%", "BABIP": ".532", "BA/RISP": ".600", "LOB": 23, "2OUTRBI": 13, "PS/PA": "3.013"}, "pitching": {"IP": "1.0", "GP": 2, "GS": 0, "BF": 8, "#P": 27, "H": 2, "R": 2, "ER": 1, "BB": 3, "SO": 1, "K-L": 0, "HBP": 0, "ERA": "6.00", "WHIP": "5.00", "FIP": "8.54", "BAA": ".400", "WP": 1, "BK": 0, "SB": 3, "CS": 0, "SB%": "100.0%", "P/IP": "27.0", "P/BF": "3.375", "<3%": "62.50%", "S%": "48.15%", "FPS%": "62.50%", "FPSO%": "20.00%", "BB/INN": "3.000", "S&M%": "11.11%", "K/BF": "12.5%", "K/BB": "0.333", "WEAK%": "75.00%", "HHB%": "25.00%", "GO/AO": "1.000", "LD%": "25.00%", "FB%": "25.00%", "GB%": "50.00%", "BABIP": ".500", "BA/RISP": ".250"}, "fielding": {"TC": 44, "A": 25, "PO": 13, "FPCT": ".864", "E": 6, "DP": 0, "Catching": null, "Innings": "2B: 49.2 | SS: 23.2 | LF: 18.1 | RF: 13.1 | CF: 10.0 | P: 1.0 | 3B: 0.2 (Total: 116.2)"}, "gaps": {"hitting": "Clean offensive profile (team-best 15.63% LD% among regulars); minor gaps are 83.33% SB% (3 CS) and occasional early groundouts (46.88% GB%).", "pitching": "Minimal mound innings (1.0 IP); struggled with overall strike percentage (48.15% S%, 3 BB in 8 BF) and fell behind hitters.", "fielding": "6 errors in 44 chances (.864 FPCT) and 0 double plays across 73.1 middle-infield innings (glove-to-hand transfer and pivot footwork)."}, "drills": {"hitting": {"title": "First-Step Crossover & Lead-Read Baserunning Drill", "setup": "Live pitcher on mound with catcher and 2B/SS covering second base; runner takes primary and secondary leads at 1B.", "execution": ["Focus eyes on the pitcher's front heel (RHP) or back shoulder (LHP) rather than guessing.", "Execute an explosive crossover step with the left foot and pump arms low for the first 3 strides (eliminate false steps).", "Complete 8 live steal reads to push SB% from 83% above 93%."], "videos": [{"label": "A-Rod Academy: Compact Swing Mechanics & Baserunning Focus", "url": "http://www.youtube.com/watch?v=TjH37PpeX7k"}]}, "pitching": {"title": "Mound Mechanics & Stretch-Only Strike Drill", "setup": "20-pitch controlled bullpen working exclusively from the stretch position to simplify timing.", "execution": ["Come to a full 1-second pause at the belt, lift knee cleanly, and drive straight toward the catcher's chest.", "Throw fastballs only for the first 15 pitches with the sole objective of throwing strikes (target: 11+ strikes / 65%+).", "Finish with 5 pitches practicing fielding comebackers and throwing accurately to 2B."], "videos": [{"label": "Must-Do Youth Baseball Pitching Drills for Developing Arms", "url": "http://www.youtube.com/watch?v=McHb2hXrTrE"}, {"label": "Pitching Tips for Little Leaguers: Simple Strike Command", "url": "http://www.youtube.com/watch?v=Ju7wpVzwAMI"}]}, "fielding": {"title": "Middle-Infield Glove-Flip & Pivot Footwork Drill", "setup": "2B and SS paired together at double-play depth with a coach rolling grounders to both sides of the bag.", "execution": ["10 reps \u2014 Glove-to-hand quick transfers: funnel ball to center of chest, separate thumbs-down, and feed chest-high to the bag.", "10 reps \u2014 2B/SS bag pivots: arrive at the bag early, catch with two hands, step through the throw to 1B.", "10 reps \u2014 Triangle footwork drill (right, left, charge) staying low through the ball."], "videos": [{"label": "Ball State Baseball: The Infield Triangle & Footwork Drill", "url": "http://www.youtube.com/watch?v=SOYv4SdHIJI"}, {"label": "Stay Low & Quick Feet Infield Shuffle Drill", "url": "http://www.youtube.com/watch?v=70BS4mX6gJo"}]}}}, {"id": "george-egloff", "name": "George Egloff", "jersey": "#35", "positions": "P / 1B / 3B", "pitcherInterest": "Yes", "batting": {"GP": 28, "PA": 90, "AB": 75, "AVG": ".480", "OBP": ".567", "OPS": "1.153", "SLG": ".587", "H": 36, "1B": 29, "2B": 6, "3B": 1, "HR": 0, "RBI": 20, "R": 23, "BB": 11, "SO": 7, "K-L": 3, "HBP": 4, "SB": 7, "SB%": "100.0%", "CS": 0, "QAB%": "36.67%", "PA/BB": "8.2", "BB/K": "1.571", "C%": "90.67%", "HHB": 13, "LD%": "4.41%", "FB%": "42.65%", "GB%": "52.94%", "BABIP": ".529", "BA/RISP": ".472", "LOB": 24, "2OUTRBI": 11, "PS/PA": "3.111"}, "pitching": {"IP": "31.1", "GP": 14, "GS": 13, "BF": 165, "#P": 575, "H": 46, "R": 46, "ER": 41, "BB": 23, "SO": 25, "K-L": 9, "HBP": 0, "ERA": "7.85", "WHIP": "2.20", "FIP": "3.82", "BAA": ".326", "WP": 2, "BK": 2, "SB": 39, "CS": 2, "SB%": "95.12%", "P/IP": "18.4", "P/BF": "3.485", "<3%": "55.15%", "S%": "58.96%", "FPS%": "57.58%", "FPSO%": "63.16%", "BB/INN": "0.734", "S&M%": "10.96%", "K/BF": "15.2%", "K/BB": "1.087", "WEAK%": "88.03%", "HHB%": "11.97%", "GO/AO": "1.069", "LD%": "4.27%", "FB%": "51.28%", "GB%": "43.97%", "BABIP": ".388", "BA/RISP": ".338"}, "fielding": {"TC": 69, "A": 16, "PO": 50, "FPCT": ".957", "E": 3, "DP": 1, "Catching": null, "Innings": "1B: 40.1 | 3B: 39.0 | P: 31.1 | LF: 11.2 | RF: 5.0 (Total: 127.1)"}, "gaps": {"hitting": "Lowest line-drive rate among top-6 hitters (4.41% LD%; 52.94% GB% and 42.65% FB%) \u2014 relies on contact/speed rather than squared-up line drives.", "pitching": "Workhorse ace with a huge 4.03-run ERA-FIP gap (7.85 ERA vs. 3.82 FIP); 51.28% fly-ball rate and 39 SB allowed (95.1% success) hurt when runners reach.", "fielding": "Cleanest glove on the team (.957 FPCT); needs quicker pitcher-fielding-position (PFP) reactions and holding runners."}, "drills": {"hitting": {"title": "Middle-of-the-Ball Line-Drive Tee & Connection Drill", "setup": "Place a small foam connection ball between forearms/bicep and set tee middle-in at waist height.", "execution": ["Focus on driving the barrel squarely through the inside-back quadrant of the baseball without dipping the back shoulder.", "Hit 20 line drives directly at a target screen 40 feet away (no pop-ups, no rollover grounders).", "Goal: Raise Line-Drive% from 4.4% to 12%+."], "videos": [{"label": "The Bullpen Training: Connection Ball Hitting Drill", "url": "http://www.youtube.com/watch?v=qYyfGdm-YNc"}, {"label": "MLB Hitting Coach Swing Fix for Squared-Up Line Drives", "url": "http://www.youtube.com/watch?v=AoCh-_YJWiY"}]}, "pitching": {"title": "Slide-Step & Quick-Pickoff Cadence + Down-Zone Fastball", "setup": "Bullpen with a stopwatch and live baserunner at 1B (plus 1B holding runner).", "execution": ["Practice a 1.2-second slide-step delivery (low leg lift, quick stride) so the catcher gets the ball with time to throw out runners.", "Mix in 5 crisp inside moves/pickoffs to 1B and 2B without balking (eliminating his 2 balks).", "Focus on keeping fastballs at the knees to cut his 51.3% fly-ball rate down under 40%."], "videos": [{"label": "Trevor Bauer: Top 3 Drills for Mound Control & Execution", "url": "http://www.youtube.com/watch?v=ScQVwIOgmlE"}, {"label": "Pitching Tip: How to Ride the Mound Efficiently", "url": "http://www.youtube.com/watch?v=XbMthCYwYAA"}]}, "fielding": {"title": "PFP Comebacker & 1B Cover Sprint Drill", "setup": "Full infield alignment with pitcher throwing live pitches and coach hitting fungos to the right side.", "execution": ["Every pitch ends in a balanced, two-hand-ready fielding position.", "On grounders to 1B/2B, sprint immediately to a spot 10 feet up the 1B line, turn parallel to the baseline, and take the underhand feed in stride.", "Complete 10 1B-cover reps and 6 bunt-fielding plays to 1B/2B."], "videos": [{"label": "Fast-Rep Youth Infield Funnel & Footwork Drill", "url": "http://www.youtube.com/watch?v=acYqNE9jRXI"}]}}}, {"id": "ricky-brock", "name": "Ricky Brock", "jersey": "#10", "positions": "3B / LF / RF / P", "pitcherInterest": "Yes", "batting": {"GP": 27, "PA": 85, "AB": 75, "AVG": ".413", "OBP": ".482", "OPS": "1.176", "SLG": ".693", "H": 31, "1B": 16, "2B": 9, "3B": 6, "HR": 0, "RBI": 23, "R": 32, "BB": 9, "SO": 19, "K-L": 3, "HBP": 1, "SB": 10, "SB%": "90.91%", "CS": 1, "QAB%": "45.88%", "PA/BB": "9.4", "BB/K": "0.474", "C%": "74.67%", "HHB": 16, "LD%": "8.93%", "FB%": "41.07%", "GB%": "50.00%", "BABIP": ".554", "BA/RISP": ".465", "LOB": 36, "2OUTRBI": 12, "PS/PA": "3.412"}, "pitching": {"IP": "7.0", "GP": 8, "GS": 0, "BF": 43, "#P": 192, "H": 7, "R": 16, "ER": 16, "BB": 19, "SO": 11, "K-L": 6, "HBP": 0, "ERA": "13.71", "WHIP": "3.71", "FIP": "6.62", "BAA": ".292", "WP": 8, "BK": 2, "SB": 14, "CS": 3, "SB%": "82.35%", "P/IP": "27.4", "P/BF": "4.465", "<3%": "20.93%", "S%": "40.63%", "FPS%": "44.19%", "FPSO%": "52.63%", "BB/INN": "2.714", "S&M%": "10.42%", "K/BF": "25.6%", "K/BB": "0.579", "WEAK%": "84.62%", "HHB%": "15.38%", "GO/AO": "4.000", "LD%": "7.69%", "FB%": "46.15%", "GB%": "41.67%", "BABIP": ".538", "BA/RISP": ".300"}, "fielding": {"TC": 32, "A": 10, "PO": 17, "FPCT": ".844", "E": 5, "DP": 1, "Catching": null, "Innings": "3B: 49.2 | LF: 24.1 | RF: 24.1 | 2B: 10.2 | P: 7.0 | CF: 5.0 (Total: 121.0)"}, "gaps": {"hitting": "High swing-and-miss rate (19 SO \u2014 lowest Contact% on team at 74.67%, 0.47 BB/K) and 36 LOB \u2014 overswinging for power instead of shortening up with 2 strikes.", "pitching": "Severe command/mechanics breakdown (40.63% Strike%, 2.71 BB/INN, 19 BB in 7.0 IP, 8 WP, 2 BK).", "fielding": "5 errors in 32 chances (.844 FPCT) primarily at 3B (standing up too early on grounders)."}, "drills": {"hitting": {"title": "Two-Strike Choke-Up & High-Velocity Machine Drill", "setup": "Pitching machine set 5\u20137 mph faster than game speed, focusing on top-of-the-zone and outer-half fastballs.", "execution": ["Choke up 1 full inch on the bat, widen stance, and eliminate the big leg kick (use a simple toe-tap/no-stride).", "Focus on compact 'alligator arms' swing path to put 15 consecutive high/outside pitches into play hard.", "Target: Cut strikeouts in half and raise Contact% from 74.7% above 84%."], "videos": [{"label": "A-Rod Academy: Alligator Arms Drill for Compact Bat Speed", "url": "http://www.youtube.com/watch?v=TjH37PpeX7k"}, {"label": "Driveline: Two-Strike Swing Adjustment & Contact Approach", "url": "http://www.youtube.com/watch?v=qDR6Xr-2BVY"}]}, "pitching": {"title": "Balance-Point Pause & Chalk-Line Alignment Drill", "setup": "Draw a straight chalk line from the center of the pitching rubber directly to the middle of home plate.", "execution": ["Lift knee to balance point and hold for a full 1-second count without drifting forward.", "Stride so the front heel lands directly on the chalk line (fixes cross-body alignment and eliminates the 8 wild pitches and 2 balks).", "Throw at 80% controlled effort for 25 pitches aiming for 60%+ strikes."], "videos": [{"label": "Stop Leaking Open: Youth Pitching Alignment Drill", "url": "http://www.youtube.com/watch?v=jzFdQFcDkTo"}, {"label": "Youth Throwing Progression for Balance, Timing & Accuracy", "url": "http://www.youtube.com/watch?v=ba74oS-xSzY"}]}, "fielding": {"title": "3B Low-Posture Ground-Ball Series", "setup": "3B fielding position with a PVC pipe or bungee cord held at waist height behind/above player to enforce low posture.", "execution": ["Field 30 consecutive grounders (10 straight, 10 glove-side, 10 backhand) keeping chest over knees and glove brushing the dirt.", "Hold the 'fielding funnel' position for 1 second before shuffling into the throw so he stops standing up early.", "Finish with 10 full-speed throws across the diamond to 1B."], "videos": [{"label": "Stay Low & Quick Feet Infield Shuffle Drill", "url": "http://www.youtube.com/watch?v=70BS4mX6gJo"}, {"label": "Coach RAC: 20-Second Infield Hands & Posture Fix", "url": "http://www.youtube.com/watch?v=scfM20TKx2M"}]}}}, {"id": "kaven-mcnally", "name": "Kaven McNally", "jersey": "#21", "positions": "SS / C / P", "pitcherInterest": "Yes", "batting": {"GP": 28, "PA": 90, "AB": 66, "AVG": ".394", "OBP": ".556", "OPS": "1.086", "SLG": ".530", "H": 26, "1B": 19, "2B": 6, "3B": 0, "HR": 1, "RBI": 13, "R": 43, "BB": 16, "SO": 15, "K-L": 4, "HBP": 8, "SB": 51, "SB%": "96.23%", "CS": 2, "QAB%": "36.67%", "PA/BB": "5.6", "BB/K": "1.067", "C%": "77.27%", "HHB": 7, "LD%": "1.92%", "FB%": "34.62%", "GB%": "55.77%", "BABIP": ".500", "BA/RISP": ".348", "LOB": 24, "2OUTRBI": 6, "PS/PA": "3.200"}, "pitching": {"IP": "20.2", "GP": 10, "GS": 2, "BF": 119, "#P": 477, "H": 33, "R": 35, "ER": 26, "BB": 28, "SO": 26, "K-L": 9, "HBP": 0, "ERA": "7.55", "WHIP": "2.95", "FIP": "4.03", "BAA": ".363", "WP": 12, "BK": 0, "SB": 30, "CS": 4, "SB%": "88.24%", "P/IP": "23.1", "P/BF": "4.008", "<3%": "38.66%", "S%": "53.88%", "FPS%": "55.46%", "FPSO%": "54.55%", "BB/INN": "1.355", "S&M%": "12.79%", "K/BF": "21.8%", "K/BB": "0.929", "WEAK%": "80.00%", "HHB%": "20.00%", "GO/AO": "0.800", "LD%": "10.77%", "FB%": "49.23%", "GB%": "39.06%", "BABIP": ".508", "BA/RISP": ".340"}, "fielding": {"TC": 120, "A": 29, "PO": 84, "FPCT": ".942", "E": 7, "DP": 4, "Catching": "52.2 IP | 8 PB | 56-63 SB-ATT | 7 CS | 11.11% CS% (Team Best) | 1 PIK", "Innings": "SS: 58.1 | C: 52.2 | P: 20.2 | CF: 17.0 | LF: 2.0 | RF: 1.0 (Total: 151.2)"}, "gaps": {"hitting": "Lowest line-drive rate on the team (1.92% LD%, 77.27% Contact%, 15 SO) \u2014 gets on base via walks/HBP/speed, but makes weak contact when swinging.", "pitching": "Great strikeout stuff (26 K in 20.2 IP, 21.8% K/BF), but leads the team in walks (28 BB) and wild pitches (12 WP), with a 38.66% <3-pitch rate.", "fielding": "Strong at SS (.942 FPCT, 4 DP) and best CS% among catchers (11.11%), but 8 passed balls behind the plate and 7 total errors."}, "drills": {"hitting": {"title": "Bat-Path & Inside-Out Oppo Tee Progression", "setup": "Set a net or wall 18 inches behind the hitter's back hip (prevents casting/looping the bat) and set tee on the outer half.", "execution": ["Keep hands tight to the body ('knob to the ball') so the barrel stays on the pitch plane longer instead of pulling off.", "Hit 20 firm line drives to center and right-center field.", "Goal: Raise Contact% from 77.3% above 85% and push Line-Drive% from 1.9% to 10%+."], "videos": [{"label": "A-Rod Academy: Eliminate Casting with Alligator Arms Drill", "url": "http://www.youtube.com/watch?v=TjH37PpeX7k"}, {"label": "MLB Hitting Coach Instant Swing Plane Fix", "url": "http://www.youtube.com/watch?v=AoCh-_YJWiY"}]}, "pitching": {"title": "Tempo & Front-Side Glove Tuck Command Drill", "setup": "Bullpen mound with a partner holding a pad/glove at the pitcher's chest height on the glove side.", "execution": ["Keep the front shoulder closed and tuck the glove firmly into the chest ribs at release (prevents flying open, which causes his 12 wild pitches and 28 walks).", "Throw 20 pitches with a smooth 1-2-3 rhythm (no over-throwing).", "Track <3-pitch batters in simulated 3-pitch at-bats (goal: get hitters out in 3 pitches or fewer 50%+ of the time)."], "videos": [{"label": "Stop Leaking Open: Keep Front Side Closed Drill", "url": "http://www.youtube.com/watch?v=jzFdQFcDkTo"}, {"label": "Pitching Tip: How to Ride the Mound & Stay Over Front Side", "url": "http://www.youtube.com/watch?v=XbMthCYwYAA"}]}, "fielding": {"title": "Rapid Dirt-Ball Blocking & Pop-Time Footwork", "setup": "Full catcher gear in front of home plate with a coach rapid-tossing tennis balls or baseballs into the dirt.", "execution": ["10 mins \u2014 Lateral blocking progression: drop knees to ball, chin tucked to chest, thumbs turned out, angle shoulders inward (10 center, 10 left, 10 right).", "10 mins \u2014 Pop-time footwork: receive pitch, replace feet in a tight line toward 2B, release from ear in under 2.1 seconds.", "Goal: Cut passed balls in half while maintaining his team-best CS%."], "videos": [{"label": "Max Reyes: 2 Must-Do Catcher Athleticism & Blocking Drills", "url": "http://www.youtube.com/watch?v=ruK9UBYmW44"}]}}}, {"id": "cooper-eddy", "name": "Cooper Eddy", "jersey": "#34", "positions": "RF / 1B / P", "pitcherInterest": "Yes", "batting": {"GP": 26, "PA": 73, "AB": 65, "AVG": ".369", "OBP": ".438", "OPS": ".838", "SLG": ".400", "H": 24, "1B": 22, "2B": 2, "3B": 0, "HR": 0, "RBI": 21, "R": 11, "BB": 8, "SO": 7, "K-L": 1, "HBP": 0, "SB": 11, "SB%": "91.67%", "CS": 1, "QAB%": "32.88%", "PA/BB": "9.1", "BB/K": "1.143", "C%": "89.23%", "HHB": 9, "LD%": "8.62%", "FB%": "43.10%", "GB%": "48.28%", "BABIP": ".414", "BA/RISP": ".316", "LOB": 33, "2OUTRBI": 6, "PS/PA": "3.096"}, "pitching": {"IP": "7.2", "GP": 6, "GS": 0, "BF": 34, "#P": 133, "H": 7, "R": 4, "ER": 3, "BB": 2, "SO": 12, "K-L": 4, "HBP": 1, "ERA": "2.35", "WHIP": "1.17", "FIP": "1.06", "BAA": ".226", "WP": 3, "BK": 0, "SB": 3, "CS": 1, "SB%": "75.00%", "P/IP": "17.3", "P/BF": "3.912", "<3%": "38.24%", "S%": "66.17%", "FPS%": "61.76%", "FPSO%": "76.19%", "BB/INN": "0.261", "S&M%": "15.79%", "K/BF": "35.3%", "K/BB": "6.000", "WEAK%": "95.24%", "HHB%": "4.76%", "GO/AO": "1.200", "LD%": "0.00%", "FB%": "38.10%", "GB%": "55.56%", "BABIP": ".368", "BA/RISP": ".067"}, "fielding": {"TC": 46, "A": 5, "PO": 34, "FPCT": ".848", "E": 7, "DP": 1, "Catching": null, "Innings": "RF: 45.2 | 1B: 31.0 | LF: 13.0 | P: 7.2 | 3B: 6.0 (Total: 103.1)"}, "gaps": {"hitting": "Very low extra-base output (2 XBH in 73 PA, .400 SLG) and lowest QAB% (32.88%) on the team \u2014 slapping weak fly balls (43.10% FB%) and grounders.", "pitching": "Most efficient strike-thrower on the roster (2.35 ERA, 1.06 FIP, 66.2% strikes, 6.00 K/BB, .067 BA/RISP) \u2014 needs to build arm stamina for larger workloads.", "fielding": "7 errors in 46 chances (.848 FPCT) across RF and 1B (misjudging fly balls in RF and scooping throws at 1B)."}, "drills": {"hitting": {"title": "Hip-Rotation & Heavy-Ball Power Drive Drill", "setup": "Weighted plyo hitting balls (12\u201316 oz) on a tee, followed by standard baseballs in front toss.", "execution": ["Drive back hip aggressively into a firm front leg before the hands release, accelerating all the way through the heavy ball.", "Follow 10 heavy-ball swings immediately with 10 regular baseballs, driving line drives into the gaps.", "Goal: Turn contact singles into gap doubles and boost SLG from .400 above .520."], "videos": [{"label": "Youth Hitters Drill for Lower-Half Power & Barrel Drive", "url": "http://www.youtube.com/watch?v=njFyLD5LOZo"}, {"label": "The Bullpen Training: Connection Ball Power Drill", "url": "http://www.youtube.com/watch?v=qYyfGdm-YNc"}]}, "pitching": {"title": "Pitch-Count Stretch & Stamina Progression", "setup": "Structured 3-week bullpen ramp-up with Jaeger band warm-up and post-throw recovery.", "execution": ["Week 1: 35-pitch bullpen (2 simulated innings) maintaining 65%+ strikes and 17 P/IP efficiency.", "Week 2: 50-pitch bullpen (3 simulated innings) mixing fastballs and changeups with runners on base.", "Week 3: 65-pitch game-ready workload so he can transition from short relief into a primary starter/long-reliever."], "videos": [{"label": "Trevor Bauer: Top 3 Pitching Drills for Efficiency & Stuff", "url": "http://www.youtube.com/watch?v=ScQVwIOgmlE"}, {"label": "ARM Pitching: Youth Throwing Progression & Arm Care", "url": "http://www.youtube.com/watch?v=ba74oS-xSzY"}]}, "fielding": {"title": "1B Scoop-and-Stretch & RF Do-or-Die Split Drill", "setup": "10 minutes at 1B bag with infielders throwing short-hops; 10 minutes in RF charging base hits.", "execution": ["At 1B: Keep heels on the bag until the throw is in flight, step directly toward the throw with the glove-side foot, and sweep through low hops.", "In RF: Charge ground-ball base hits under control, field outside the glove-side foot, and fire a strong throw to 3B/cutoff.", "Finish with 8 over-the-shoulder fly-ball reads in RF."], "videos": [{"label": "Outfield Throwing & Ground-Ball Charging Drill", "url": "http://www.youtube.com/watch?v=oZplooiixqA"}, {"label": "Coach RAC: Soft-Hands Short-Hop Pickup Drill", "url": "http://www.youtube.com/watch?v=scfM20TKx2M"}]}}}, {"id": "nick-alexakis", "name": "Nick Alexakis", "jersey": "#23", "positions": "1B / P / RF", "pitcherInterest": "Yes", "batting": {"GP": 26, "PA": 72, "AB": 54, "AVG": ".333", "OBP": ".500", "OPS": ".852", "SLG": ".352", "H": 18, "1B": 17, "2B": 1, "3B": 0, "HR": 0, "RBI": 12, "R": 16, "BB": 12, "SO": 12, "K-L": 5, "HBP": 6, "SB": 6, "SB%": "75.00%", "CS": 2, "QAB%": "45.83%", "PA/BB": "6.0", "BB/K": "1.000", "C%": "77.78%", "HHB": 13, "LD%": "11.90%", "FB%": "26.19%", "GB%": "61.90%", "BABIP": ".429", "BA/RISP": ".300", "LOB": 35, "2OUTRBI": 5, "PS/PA": "3.389"}, "pitching": {"IP": "24.1", "GP": 13, "GS": 0, "BF": 140, "#P": 468, "H": 36, "R": 41, "ER": 30, "BB": 22, "SO": 28, "K-L": 7, "HBP": 1, "ERA": "7.40", "WHIP": "2.38", "FIP": "4.01", "BAA": ".310", "WP": 7, "BK": 1, "SB": 29, "CS": 3, "SB%": "90.63%", "P/IP": "19.2", "P/BF": "3.343", "<3%": "51.43%", "S%": "57.91%", "FPS%": "57.14%", "FPSO%": "60.00%", "BB/INN": "0.904", "S&M%": "14.10%", "K/BF": "20.0%", "K/BB": "1.273", "WEAK%": "75.82%", "HHB%": "24.18%", "GO/AO": "1.786", "LD%": "7.69%", "FB%": "31.87%", "GB%": "58.62%", "BABIP": ".395", "BA/RISP": ".313"}, "fielding": {"TC": 77, "A": 12, "PO": 61, "FPCT": ".948", "E": 4, "DP": 0, "Catching": null, "Innings": "1B: 64.0 | P: 24.1 | RF: 16.0 | LF: 10.0 (Total: 114.1)"}, "gaps": {"hitting": "High ground-ball rate (61.90% GB%) and lack of extra-base drive (only 1 2B in 72 PA), plus 35 LOB and 75% SB%.", "pitching": "Generates elite ground-ball/weak-contact outs (58.62% GB%, 1.79 GO/AO, 28 K), but 22 BB and 7 WP (3.39-run ERA-FIP gap) inflate his ERA.", "fielding": "Very reliable at 1B (.948 FPCT), though 0 double plays turned at 1B (footwork getting back to the bag after fielding)."}, "drills": {"hitting": {"title": "High-Tee / Upper-Half Posture Elevation Drill", "setup": "Set the batting tee at rib/chest height and place a cone 10 feet in front of home plate that batted balls must clear in the air.", "execution": ["Stay tall through impact without lunging forward or rolling the top wrist over early.", "Drive 20 balls cleanly over the front cone on a line-drive trajectory into the outfield gaps.", "Goal: Cut Ground-Ball% from 61.9% down under 48% and turn 13 hard-hit balls into extra-base hits."], "videos": [{"label": "MLB Hitting Coach Swing Fix for Ground-Ball Rollovers", "url": "http://www.youtube.com/watch?v=AoCh-_YJWiY"}, {"label": "Connection Ball Drill for Keeping Barrel Through Zone", "url": "http://www.youtube.com/watch?v=qYyfGdm-YNc"}]}, "pitching": {"title": "0-0 & 1-1 Strike-Zone Attack Bullpen", "setup": "Bullpen with a visual 'big zone' target (knees to mid-thigh, full plate width) to trust his heavy sinker/ground-ball movement.", "execution": ["Throw 25 pitches focusing on attacking the bottom third of the zone early in counts (58.6% ground-ball rate does the work when in the zone).", "Eliminate non-competitive high/spike misses (7 WP) by finishing over a firm front knee.", "Target: 63%+ strikes and <0.65 BB/INN."], "videos": [{"label": "Pitching Tip: How to Ride the Mound & Keep Ball Down", "url": "http://www.youtube.com/watch?v=XbMthCYwYAA"}, {"label": "Youth Pitching Tips for Trusting Your Stuff in the Zone", "url": "http://www.youtube.com/watch?v=Ju7wpVzwAMI"}]}, "fielding": {"title": "3-6-3 Double Play & Off-Bag Footwork Drill", "setup": "Full 1B + SS + P defensive pod with ground balls hit 15\u201325 feet off the 1B line.", "execution": ["Field the grounder cleanly, clear the baseline lane, and fire a firm, chest-high throw to the SS covering 2B.", "Immediately sprint back to the 1B bag, find the corner with the left foot, and present a target for the return throw.", "Complete 12 full 3-6-3 double-play reps."], "videos": [{"label": "Ball State Baseball: Infield Footwork & Double-Play Angles", "url": "http://www.youtube.com/watch?v=SOYv4SdHIJI"}]}}}, {"id": "jason-allen", "name": "Jason Allen", "jersey": "#1", "positions": "LF / 2B / RF / C / P", "pitcherInterest": "Yes", "batting": {"GP": 27, "PA": 74, "AB": 63, "AVG": ".254", "OBP": ".365", "OPS": ".666", "SLG": ".302", "H": 16, "1B": 13, "2B": 3, "3B": 0, "HR": 0, "RBI": 14, "R": 23, "BB": 8, "SO": 13, "K-L": 4, "HBP": 3, "SB": 19, "SB%": "100.0%", "CS": 0, "QAB%": "39.19%", "PA/BB": "9.3", "BB/K": "0.615", "C%": "79.37%", "HHB": 7, "LD%": "6.00%", "FB%": "34.00%", "GB%": "60.00%", "BABIP": ".320", "BA/RISP": ".200", "LOB": 43, "2OUTRBI": 4, "PS/PA": "3.459"}, "pitching": {"IP": "2.0", "GP": 2, "GS": 0, "BF": 10, "#P": 40, "H": 1, "R": 3, "ER": 3, "BB": 2, "SO": 2, "K-L": 1, "HBP": 1, "ERA": "9.00", "WHIP": "1.50", "FIP": "4.94", "BAA": ".143", "WP": 1, "BK": 0, "SB": 2, "CS": 0, "SB%": "100.0%", "P/IP": "20.0", "P/BF": "4.000", "<3%": "30.00%", "S%": "45.00%", "FPS%": "50.00%", "FPSO%": "60.00%", "BB/INN": "1.000", "S&M%": "10.00%", "K/BF": "20.0%", "K/BB": "1.000", "WEAK%": "100.0%", "HHB%": "0.00%", "GO/AO": "-", "LD%": "0.00%", "FB%": "20.00%", "GB%": "80.00%", "BABIP": ".200", "BA/RISP": ".333"}, "fielding": {"TC": 32, "A": 9, "PO": 15, "FPCT": ".750", "E": 8, "DP": 0, "Catching": "8.0 IP | 5 PB | 8-8 SB-ATT | 0 CS | 0.00% CS% | 0 PIK", "Innings": "LF: 40.0 | 2B: 37.2 | RF: 20.0 | C: 8.0 | CF: 4.2 | P: 2.0 | 3B: 1.1 (Total: 113.2)"}, "gaps": {"hitting": "Struggles with runners in scoring position (43 LOB \u2014 team high, .200 BA/RISP) and rolls over too many pitches (60.00% GB%, 6.00% LD%).", "pitching": "Limited sample (2.0 IP); low overall strike rate (45.0% S%), though he induced 80% ground balls and .143 BAA when in the zone.", "fielding": "Lowest fielding percentage on the team (.750 FPCT \u2014 8 E in 32 TC across LF/2B) and 5 passed balls in 8 catching innings."}, "drills": {"hitting": {"title": "Deep-Point-of-Contact & Oppo-Gap Front Toss", "setup": "Set tee even with the front hip/middle of the plate (not way out front) and run opposite-field front toss.", "execution": ["Let the ball travel deeper into the hitting zone so the barrel stays inside the ball instead of hooking weak grounders to 3B/SS.", "Drive 20 line drives to center and right-center field with a simulated runner on 2B.", "Goal: Lift BA/RISP from .200 above .325 and cut Ground-Ball% below 50%."], "videos": [{"label": "Youth Hitters Drill for Opposite-Field Line Drives", "url": "http://www.youtube.com/watch?v=njFyLD5LOZo"}, {"label": "A-Rod Academy: Staying Inside the Ball with Alligator Arms", "url": "http://www.youtube.com/watch?v=TjH37PpeX7k"}]}, "pitching": {"title": "Compact Stretch-Only Strike Command Bullpen", "setup": "20-pitch bullpen from the stretch position with a focal target on the catcher's mask/chest.", "execution": ["Eliminate extra windup movements; keep head still and eyes locked on the catcher's mitt throughout delivery.", "Focus on repeatable arm path and balanced landing to raise strike percentage from 45% toward 60%.", "Maintain his natural sink/ground-ball action (80% GB% in zone)."], "videos": [{"label": "Must-Do Youth Baseball Pitching Drills for Control", "url": "http://www.youtube.com/watch?v=McHb2hXrTrE"}, {"label": "Pitching Tips for Little Leaguers: Head Still & Target Focus", "url": "http://www.youtube.com/watch?v=Ju7wpVzwAMI"}]}, "fielding": {"title": "Two-Hand Funnel (2B) & Outfield Drop-Step Reps (LF)", "setup": "Split 20-minute defensive block: 10 minutes on 2B dirt, 10 minutes in LF.", "execution": ["At 2B: Field 20 grounders with two hands out in front of the eyes, funneling cleanly to the belt before throwing (eliminating rushing errors).", "In LF: Practice immediate crossover drop-steps on balls hit over the head instead of backpedaling.", "If catching emergency innings: 5-minute basic dirt-ball blocking warm-up."], "videos": [{"label": "Fast-Rep Youth Infield Two-Hand Funnel Drill", "url": "http://www.youtube.com/watch?v=acYqNE9jRXI"}, {"label": "Outfield Footwork & Throwing Mechanics Drill", "url": "http://www.youtube.com/watch?v=oZplooiixqA"}]}}}, {"id": "mason-shapiro", "name": "Mason Shapiro", "jersey": "#13", "positions": "2B / C / OF", "pitcherInterest": "No (Non-Pitcher)", "batting": {"GP": 27, "PA": 75, "AB": 64, "AVG": ".234", "OBP": ".347", "OPS": ".581", "SLG": ".234", "H": 15, "1B": 15, "2B": 0, "3B": 0, "HR": 0, "RBI": 5, "R": 18, "BB": 8, "SO": 12, "K-L": 4, "HBP": 3, "SB": 20, "SB%": "100.0%", "CS": 0, "QAB%": "33.33%", "PA/BB": "9.4", "BB/K": "0.667", "C%": "81.25%", "HHB": 6, "LD%": "7.69%", "FB%": "21.15%", "GB%": "71.15%", "BABIP": ".288", "BA/RISP": ".138", "LOB": 37, "2OUTRBI": 3, "PS/PA": "3.213"}, "pitching": null, "fielding": {"TC": 90, "A": 23, "PO": 62, "FPCT": ".944", "E": 5, "DP": 2, "Catching": "53.0 IP (Team High) | 11 PB | 82-90 SB-ATT | 8 CS | 8.89% CS% | 0 PIK", "Innings": "2B: 53.1 | C: 53.0 | LF: 12.2 | RF: 8.2 | CF: 3.0 (Total: 130.2)"}, "gaps": {"hitting": "Great plate patience (leads team in 6+ pitch at-bats at 20.0% and 100% SB rate), but hits 71.15% ground balls with 0 XBH and struggles in clutch spots (.138 BA/RISP, 37 LOB).", "pitching": "Not pitching (per coaching directive).", "fielding": "Reliable glove at 2B (.944 FPCT, 2 DP), but led the catching staff with 11 passed balls in 53.0 IP and 8.89% CS%."}, "drills": {"hitting": {"title": "Top-Hand / Bat-Plane Elevation & RISP Attack Drill", "setup": "High tee (bottom of chest) + low-to-high front toss with a net barrier 12 feet in front of home plate.", "execution": ["Eliminate chopping down at the ball (which causes 71.15% ground balls) by matching the slight upward angle of the incoming pitch.", "Because he already sees 6+ pitches per PA at a team-best 20% rate, practice hunting the first fastball in the zone during 0-0 / 1-0 RISP counts.", "Goal: Cut Ground-Ball% from 71.2% below 52% and produce his first extra-base gap hits."], "videos": [{"label": "MLB Hitting Coach Swing Path Fix to Stop Chopping Down", "url": "http://www.youtube.com/watch?v=AoCh-_YJWiY"}, {"label": "Driveline: Hunting Your Pitch in Non-2-Strike Counts", "url": "http://www.youtube.com/watch?v=qDR6Xr-2BVY"}]}, "pitching": {"title": "Non-Pitcher \u2014 Primary Catcher & Middle-Infield Specialization", "setup": "Dedicated defensive time during bullpen blocks.", "execution": ["Catch live bullpens for teammates (George, Tucker, Nick, Kaven, Sean) to build pitch-receiving chemistry and practice blocking live breaking balls/wild pitches.", "Work with pitchers on slide-step timing and pickoff signs to control the running game."], "videos": []}, "fielding": {"title": "Lateral Dirt-Ball Blocking & Pop-Time Transfer Drill", "setup": "Full catcher gear with coach rapid-tossing balls into the dirt 1\u20132 feet left, center, and right of home plate.", "execution": ["15 mins \u2014 Blocking progression: lead with the glove/knees together, round shoulders forward, tuck chin, and deaden the ball in front of the plate (goal: cut 11 PB in half).", "10 mins \u2014 Rapid glove-to-ear transfer & footwork: quick right-left replacement aligned to 2B with a strong, low throw on the bag.", "5 mins \u2014 2B double-play feeds and pivots to maintain his .944 middle-infield FPCT."], "videos": [{"label": "Max Reyes: 2 Must-Do Catcher Athleticism & Blocking Drills", "url": "http://www.youtube.com/watch?v=ruK9UBYmW44"}, {"label": "Coach RAC: 20-Second Infield Hands & Transfer Drill", "url": "http://www.youtube.com/watch?v=scfM20TKx2M"}]}}}, {"id": "luke-smith", "name": "Luke Smith", "jersey": "Call-Up", "positions": "RF (1 GP)", "pitcherInterest": "Yes (Bullpen Eval)", "batting": {"GP": 1, "PA": 3, "AB": 3, "AVG": ".667", "OBP": ".667", "OPS": "1.333", "SLG": ".667", "H": 2, "1B": 2, "2B": 0, "3B": 0, "HR": 0, "RBI": 0, "R": 1, "BB": 0, "SO": 0, "K-L": 0, "HBP": 0, "SB": 1, "SB%": "100.0%", "CS": 0, "QAB%": "33.33%", "PA/BB": "-", "BB/K": ".000", "C%": "100.0%", "HHB": 1, "LD%": "33.33%", "FB%": "33.33%", "GB%": "33.33%", "BABIP": ".667", "BA/RISP": "-", "LOB": 0, "2OUTRBI": 0, "PS/PA": "2.333"}, "pitching": null, "fielding": {"TC": 1, "A": 0, "PO": 1, "FPCT": "1.000", "E": 0, "DP": 0, "Catching": null, "Innings": "RF: 7.0 (Total: 7.0)"}, "gaps": {"hitting": "Very small sample (1 game, 2-for-3, 100% contact); focus on maintaining compact swing and situational awareness.", "pitching": "0.0 IP in 1 GP; needs baseline mound evaluation to assess command and delivery.", "fielding": "1.000 FPCT (1 PO in 7.0 RF IP); needs standard outfield communication and cutoff reps."}, "drills": {"hitting": {"title": "Situational BP & Baserunning Reads", "setup": "Standard cage front toss and live baserunning reads with the outfield pod.", "execution": ["Maintain compact swing path across inner/outer tee locations (15 swings).", "Practice hit-and-run execution and aggressive first-to-third reads on singles to right field."], "videos": [{"label": "A-Rod Academy: Compact Swing Fundamentals", "url": "http://www.youtube.com/watch?v=TjH37PpeX7k"}]}, "pitching": {"title": "Baseline 15\u201320 Pitch Bullpen Assessment", "setup": "Controlled 20-pitch bullpen session off the mound.", "execution": ["Throw 10 stretch fastballs and 10 windup fastballs to establish baseline strike rate, balance point, and stride direction.", "Evaluate arm slot and repeatability to determine bullpen role."], "videos": [{"label": "Must-Do Youth Baseball Pitching Drills for Developing Arms", "url": "http://www.youtube.com/watch?v=McHb2hXrTrE"}]}, "fielding": {"title": "Outfield Communication & Cutoff Alignment", "setup": "RF/CF/LF communication pod with SS/2B relays.", "execution": ["Practice calling fly balls loud and early ('Ball, ball, ball!') and yielding to CF on gap balls.", "Execute crow-hop throws hitting the cutoff man on a line."], "videos": [{"label": "Outfield Throwing Mechanics & Cutoff Drill", "url": "http://www.youtube.com/watch?v=oZplooiixqA"}]}}}];
+let currentIndex = -1;
+
+function initNav() {
+  const list = document.getElementById('player-nav-list');
+  players.forEach((p, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'nav-btn';
+    btn.id = 'nav-player-' + idx;
+    btn.onclick = () => showPlayer(idx);
+    btn.innerHTML = `<span>${p.name}</span><span class="jersey">${p.jersey}</span>`;
+    list.appendChild(btn);
+  });
+}
+
+function updateNavActive() {
+  document.getElementById('nav-overview').classList.toggle('active', currentIndex === -1);
+  players.forEach((_, idx) => {
+    const el = document.getElementById('nav-player-' + idx);
+    if (el) el.classList.toggle('active', currentIndex === idx);
+  });
+
+  document.getElementById('prev-btn').disabled = (currentIndex <= -1);
+  document.getElementById('next-btn').disabled = (currentIndex >= players.length - 1);
+}
+
+function stepPlayer(delta) {
+  const next = currentIndex + delta;
+  if (next < 0) {
+    showOverview();
+  } else if (next < players.length) {
+    showPlayer(next);
+  }
+}
+
+function showOverview() {
+  currentIndex = -1;
+  updateNavActive();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  let rowsHtml = players.map((p, idx) => {
+    const era = p.pitching ? p.pitching.ERA : '&mdash;';
+    const fip = p.pitching ? p.pitching.FIP : '&mdash;';
+    const ip = p.pitching ? p.pitching.IP : '&mdash;';
+    return `
+      <tr onclick="showPlayer(${idx})">
+        <td><strong>${p.name}</strong> <span style="color:#64748b">(${p.jersey})</span></td>
+        <td>${p.positions}</td>
+        <td><strong>${p.batting.AVG}</strong></td>
+        <td>${p.batting.OPS}</td>
+        <td>${p.batting["QAB%"]}</td>
+        <td>${p.batting["LD%"]} / ${p.batting["GB%"]}</td>
+        <td>${ip}</td>
+        <td>${era} / ${fip}</td>
+        <td>${p.fielding.FPCT} (${p.fielding.E} E)</td>
+        <td style="color:#0d9488; font-weight:700;">View Card &rarr;</td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('content-area').innerHTML = `
+    <div class="player-hero">
+      <div class="player-title-wrap">
+        <div class="jersey-badge">11U</div>
+        <div>
+          <h2>Mavericks 11U Teal &mdash; Season Diagnostic</h2>
+          <div class="meta-tags">
+            <span class="tag tag-teal">Record: 19&ndash;9</span>
+            <span class="tag">Team AVG: .438 &bull; OPS: 1.112</span>
+            <span class="tag">Team ERA: 7.30 &bull; FIP: 4.08</span>
+            <span class="tag">Team FPCT: .908 (65 E / 28 PB)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Offense Power</div>
+        <div class="kpi-val">.438 AVG</div>
+        <div class="kpi-sub">.502 BABIP &bull; 160 HHB &bull; 235 SB</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Batted Ball Split</div>
+        <div class="kpi-val">9.4% LD</div>
+        <div class="kpi-sub">52.7% GB &bull; 36.9% FB</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pitching Gap</div>
+        <div class="kpi-val">3.22 Runs</div>
+        <div class="kpi-sub">7.30 ERA vs 4.08 FIP (155 BB)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">First-Pitch Strike</div>
+        <div class="kpi-val">57.5%</div>
+        <div class="kpi-sub">Target: 62%+ &bull; 50 Wild Pitches</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Defense & Catching</div>
+        <div class="kpi-val">.908 FPCT</div>
+        <div class="kpi-sub">65 Errors &bull; 28 PB &bull; 9.2% CS%</div>
+      </div>
+    </div>
+
+    <div class="dev-section-title">Roster Quick-Select (Click any player to open their expanded drill &amp; video card)</div>
+    <div class="overview-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Player</th>
+            <th>Positions</th>
+            <th>AVG</th>
+            <th>OPS</th>
+            <th>QAB%</th>
+            <th>LD% / GB%</th>
+            <th>IP</th>
+            <th>ERA / FIP</th>
+            <th>FPCT (E)</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="dev-section-title">90-Minute Practice Instruction Blueprint</div>
+    <div class="practice-grid">
+      <div class="practice-card">
+        <span class="time-pill">Block 1 &bull; 25 Mins</span>
+        <h4>Defensive Pods</h4>
+        <p><strong>Catchers (Mason, Kaven, AJ, Jason):</strong> 10m lateral dirt-ball blocking (cut 28 PB); 15m pop-time footwork.<br>
+        <strong>Infield (Tucker, Ricky, Jack, Nick, George):</strong> Short-hop pickups, low-posture 3B reaction grounders, 2B/SS/1B double plays.<br>
+        <strong>Outfield (Sean, Cooper, Luke):</strong> Drop-step tracking &amp; crow-hop cutoff throws.</p>
+      </div>
+      <div class="practice-card">
+        <span class="time-pill">Block 2 &bull; 25 Mins</span>
+        <h4>Pitching &amp; PFP Lab</h4>
+        <p><strong>High-Volume Arms (George, Tucker, Nick, Kaven, Sean):</strong> 65%+ FPS% challenge, 1.2s slide-steps/pickoffs to curb SBs, changeup tunneling.<br>
+        <strong>Developing Arms (AJ, Cooper, Ricky, Jason, Jack, Luke):</strong> Balance-point pause, chalk-line stride alignment, stretch-only command. <em>(Mason catches live pens.)</em></p>
+      </div>
+      <div class="practice-card">
+        <span class="time-pill">Block 3 &bull; 25 Mins</span>
+        <h4>Hit-Trax / Cage Stations</h4>
+        <p><strong>Station 1 &mdash; Elevate &amp; Drive (Mason, Jason, Nick, AJ, George):</strong> High-tee / elevated front-toss to convert 55&ndash;71% grounders into line drives.<br>
+        <strong>Station 2 &mdash; 2-Strike &amp; RISP (Ricky, Kaven, Sean, Tucker, Jack, Cooper):</strong> Choke-up 2-strike protection, take-until-1-strike BP, and situational RISP execution.</p>
+      </div>
+      <div class="practice-card">
+        <span class="time-pill">Block 4 &bull; 15 Mins</span>
+        <h4>Live Situational Scrimmage</h4>
+        <p><strong>1-1 Count, Runners on 1B &amp; 2B (1 Out):</strong> Pitchers must attack with first-pitch strikes; infielders execute clean force/double-play footwork; hitters practice productive right-side/gap RISP at-bats.</p>
+      </div>
+    </div>
+  `;
+}
+
+function renderStatGrid(obj) {
+  return Object.entries(obj).map(([k, v]) => `
+    <div class="stat-item">
+      <div class="s-key">${k}</div>
+      <div class="s-val">${v}</div>
+    </div>
+  `).join('');
+}
+
+function renderDrillCard(categoryTitle, badgeText, gapText, drillObj) {
+  const stepsHtml = drillObj.execution.map(step => `<li>${step}</li>`).join('');
+  const videosHtml = (drillObj.videos && drillObj.videos.length > 0)
+    ? `<div class="video-links">
+         <div class="video-heading">Online Video Demonstrations</div>
+         ${drillObj.videos.map(v => `
+           <a class="video-btn" href="${v.url}" target="_blank" rel="noopener noreferrer">
+             <span class="play-icon">&#9654;</span>
+             <span>${v.label}</span>
+           </a>
+         `).join('')}
+       </div>`
+    : '';
+
+  return `
+    <div class="dev-card">
+      <div class="dev-card-header">
+        <span>${categoryTitle}</span>
+        <span class="header-pill">${badgeText}</span>
+      </div>
+      <div class="dev-card-body">
+        <div class="gap-box">
+          <strong>Identified Skill Gap</strong>
+          ${gapText}
+        </div>
+        <div class="drill-box">
+          <span class="label">Prescribed Drill</span>
+          <div class="drill-title">${drillObj.title}</div>
+          <div class="drill-setup"><strong>Setup:</strong> ${drillObj.setup}</div>
+          <ul class="drill-steps">
+            ${stepsHtml}
+          </ul>
+          ${videosHtml}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function showPlayer(idx) {
+  currentIndex = idx;
+  updateNavActive();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  const p = players[idx];
+  const isPitcher = p.pitcherInterest.startsWith('Yes');
+
+  const pitchingKpi = p.pitching
+    ? `<div class="kpi-card"><div class="kpi-label">Pitching ERA / FIP</div><div class="kpi-val">${p.pitching.ERA} / ${p.pitching.FIP}</div><div class="kpi-sub">${p.pitching.IP} IP &bull; ${p.pitching.SO} K / ${p.pitching.BB} BB</div></div>`
+    : `<div class="kpi-card"><div class="kpi-label">Pitching Role</div><div class="kpi-val">${p.pitcherInterest.includes('Non-Pitcher') ? 'Non-Pitcher' : '0.0 IP'}</div><div class="kpi-sub">${p.pitcherInterest}</div></div>`;
+
+  const pitchingStatsSection = p.pitching ? `
+    <div class="stat-panel">
+      <h3>Pitching Metrics &mdash; Standard &amp; Advanced</h3>
+      <div class="stat-grid">
+        ${renderStatGrid(p.pitching)}
+      </div>
+    </div>
+  ` : '';
+
+  const catchingNote = p.fielding.Catching
+    ? `<div class="fielding-notes"><strong>Catching Log:</strong> ${p.fielding.Catching}</div>`
+    : '';
+
+  const fieldingStats = {
+    "TC": p.fielding.TC,
+    "PO": p.fielding.PO,
+    "A": p.fielding.A,
+    "E": p.fielding.E,
+    "FPCT": p.fielding.FPCT,
+    "DP": p.fielding.DP
+  };
+
+  document.getElementById('content-area').innerHTML = `
+    <div class="player-hero">
+      <div class="player-title-wrap">
+        <div class="jersey-badge">${p.jersey}</div>
+        <div>
+          <h2>${p.name}</h2>
+          <div class="meta-tags">
+            <span class="tag tag-teal">Positions: ${p.positions}</span>
+            <span class="tag ${isPitcher ? 'tag-teal' : 'tag-muted'}">Pitching Interest: ${p.pitcherInterest}</span>
+            <span class="tag">Player ${idx + 1} of ${players.length}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Slash Line</div>
+        <div class="kpi-val">${p.batting.AVG} AVG</div>
+        <div class="kpi-sub">${p.batting.OBP} OBP / ${p.batting.SLG} SLG</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Quality AB &amp; Contact</div>
+        <div class="kpi-val">${p.batting["QAB%"]}</div>
+        <div class="kpi-sub">Contact: ${p.batting["C%"]} &bull; OPS: ${p.batting.OPS}</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Batted Ball Profile</div>
+        <div class="kpi-val">${p.batting["LD%"]} LD</div>
+        <div class="kpi-sub">GB: ${p.batting["GB%"]} &bull; FB: ${p.batting["FB%"]}</div>
+      </div>
+      ${pitchingKpi}
+      <div class="kpi-card">
+        <div class="kpi-label">Fielding Pct</div>
+        <div class="kpi-val">${p.fielding.FPCT}</div>
+        <div class="kpi-sub">${p.fielding.E} Errors in ${p.fielding.TC} TC</div>
+      </div>
+    </div>
+
+    <div class="dev-section-title">Expanded Skill Gaps, Step-by-Step Drills &amp; Video Resources</div>
+    <div class="dev-grid">
+      ${renderDrillCard('1. Hitting &amp; Baserunning', `${p.batting.AVG} / ${p.batting.OPS} OPS`, p.gaps.hitting, p.drills.hitting)}
+      ${renderDrillCard('2. Pitching Development', p.pitching ? p.pitching.IP + ' IP' : p.pitcherInterest, p.gaps.pitching, p.drills.pitching)}
+      ${renderDrillCard('3. Fielding &amp; Catching', `${p.fielding.FPCT} FPCT`, p.gaps.fielding, p.drills.fielding)}
+    </div>
+
+    <div class="stat-panel">
+      <h3>Batting Metrics &mdash; Standard &amp; Advanced</h3>
+      <div class="stat-grid">
+        ${renderStatGrid(p.batting)}
+      </div>
+    </div>
+
+    ${pitchingStatsSection}
+
+    <div class="stat-panel">
+      <h3>Fielding &amp; Positional Breakdown</h3>
+      <div class="stat-grid">
+        ${renderStatGrid(fieldingStats)}
+      </div>
+      ${catchingNote}
+      <div class="fielding-notes"><strong>Innings Played by Position:</strong> ${p.fielding.Innings}</div>
+    </div>
+  `;
+}
+
+initNav();
+showOverview();
+
+</script>
+</body>
+</html>
